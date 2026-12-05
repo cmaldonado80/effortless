@@ -29,6 +29,8 @@ export type Pick = {
   by: 'jev' | 'haiku' | 'manual' | 'named'
   /** How sure the judge was of the effort, 0-1, when it said. */
   sure?: number
+  /** Where the judge suggests the work runs (delegate setting on): main, a subagent, or xrun:<worker>. */
+  delegate?: string
   /** Haiku only: why a handoff would suit now (a few words), when it said it would. */
   handoff?: string
 }
