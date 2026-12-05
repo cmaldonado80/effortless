@@ -21,6 +21,34 @@ prompt cache stays warm, and hands off or compacts in one click when a chat gets
   <img src="docs/readme/story.gif" alt="effortless in a Claude Code chat: effort per prompt, Handoff, cold cache, heavy chat, limits and settings" width="100%">
 </p>
 
+## This fork: route suggestions
+
+This is `cmaldonado80/effortless`, a fork of HeyCubit/effortless (default branch `stable`). It adds one setting, `delegate`.
+With `delegate` on, the judge also says where the work of each new message should run, and the chat's model reads that
+as a hidden note beside the prompt: `[effortless] Suggested route for this message: …`. The routes are:
+
+| Route | For |
+|---|---|
+| `main` (no note) | small jobs, anything that needs the conversation so far or judgement, and anything destructive or that needs a person to confirm |
+| `haiku-subagent` | a big read-only job: many files or long logs to read or search |
+| `sonnet-subagent` | a big self-contained build that needs no chat history: many files, or several steps of work |
+| `xrun:<name>` | one per worker named in `delegateWorkers` (`name=when to use it`, separated by semicolons) |
+
+A note is a suggestion: the model follows it, or says in one line why it kept the work in the chat. It is built from
+fixed text and the route's name only, never from the judge's free text. Suggestions need Auto to judge the prompt;
+messages typed mid-turn get none, and so do short follow-ups, except a short answer to a question the last reply asked
+("sí" to "¿Hago merge?").
+
+Install the fork (its `marketplace.json` points here), with the settings in one line:
+
+```bash
+claude plugin marketplace add cmaldonado80/effortless; claude plugin install effortless@effortless --config delegate=on
+```
+
+The fork keeps upstream's version number, so `claude plugin update` reports it current: after a fork merge, uninstall and
+install again with the same `--config` values. Don't use the bar's Update card, which pulls upstream code; upstream changes
+come in through a reviewed PR that merges HeyCubit's `stable` into this fork.
+
 ## Powered by Haiku 5.5
 
 Haiku 5.5 costs about 75% less than Haiku 4.5, and Anthropic names compaction and quick, well-defined work among what
@@ -119,7 +147,7 @@ Haiku also picks the effort, unless you add Jev, TypeSafe's faster judge (about 
 
 A key set with `/plugin configure` is kept in Claude Code's secure storage. A key pasted in the setup guide or the Judge card is written in plain text to `~/.config/jev/.env` (the file the jev skills read), never to a file of this repo. If Jev fails or takes longer than 3 seconds, Haiku judges that prompt and effortless tells you why once per session (out of credits, key rejected, no answer).
 
-Short follow-ups such as "go", "ok" or "yes" keep the effort already picked and ask no judge.
+Short follow-ups such as "go", "ok" or "yes" keep the effort already picked and ask no judge. With `delegate` on, a short answer to a question in the last reply is judged for a route.
 
 ## Keys and trust
 
