@@ -47,7 +47,8 @@ claude plugin marketplace add cmaldonado80/effortless; claude plugin install eff
 
 The fork keeps upstream's version number, so `claude plugin update` reports it current: after a fork merge, uninstall and
 install again with the same `--config` values. The bar's Update card announces upstream's releases, but pressing it updates
-from this fork's marketplace, which gets them only through a reviewed PR that merges HeyCubit's `stable` into this fork.
+from this fork's marketplace: it can say the update worked while the fork still serves the old version. Upstream changes
+reach the fork only through a reviewed PR that merges HeyCubit's `stable` into it.
 
 ## Powered by Haiku 5.5
 
@@ -147,7 +148,7 @@ Haiku also picks the effort, unless you add Jev, TypeSafe's faster judge (about 
 
 A key set with `/plugin configure` is kept in Claude Code's secure storage. A key pasted in the setup guide or the Judge card is written in plain text to `~/.config/jev/.env` (the file the jev skills read), never to a file of this repo. If Jev fails or takes longer than 3 seconds, Haiku judges that prompt and effortless tells you why once per session (out of credits, key rejected, no answer).
 
-Short follow-ups such as "go", "ok" or "yes" keep the effort already picked and ask no judge. When the last reply has a `?` in its last 400 characters, a short follow-up is judged like a new message (and, with `delegate` on, gets a route).
+With Auto on for effort, short follow-ups such as "go", "ok" or "yes" keep the effort already picked and ask no judge, unless the last reply has a `?` in its last 400 characters: then the judge reads them like any other message.
 
 ## Keys and trust
 
