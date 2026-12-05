@@ -67,18 +67,20 @@ The cheaper model is switched on in Settings → Model; compaction is switched i
 
 ## Install
 
+These commands install this fork. To switch from upstream, see [This fork](#this-fork-route-suggestions) first.
+
 Two ways. Both take a minute and need no terminal.
 
 **1. Ask Claude** (easiest). Paste this into Claude Code and press Enter:
 
 ```text
-Install the effortless plugin for me: run `claude plugin marketplace add HeyCubit/effortless` and then `claude plugin install effortless@effortless`. When both succeed, tell me to run /reload-plugins.
+Install the effortless plugin for me: run `claude plugin marketplace add cmaldonado80/effortless` and then `claude plugin install effortless@effortless`. When both succeed, tell me to run /reload-plugins.
 ```
 
 **2. Commands.** Type these two lines in Claude Code's chat box:
 
 ```text
-/plugin marketplace add HeyCubit/effortless
+/plugin marketplace add cmaldonado80/effortless
 ```
 
 ```text
@@ -88,7 +90,7 @@ Install the effortless plugin for me: run `claude plugin marketplace add HeyCubi
 Or in a terminal, in one line:
 
 ```bash
-claude plugin marketplace add HeyCubit/effortless; claude plugin install effortless@effortless
+claude plugin marketplace add cmaldonado80/effortless && claude plugin install effortless@effortless
 ```
 
 Then run `/reload-plugins` (or restart Claude Code). A short setup opens above the prompt: keep **Haiku** alone (one click,
@@ -96,8 +98,8 @@ no key, runs on your own Claude login) or add **Jev** (a TypeSafe key, about 4x 
 smarter, and pick how handoffs are written. Run `/effortless setup` to go through it again, or change any of it in ⚙.
 
 Updates come to you: when a new version is out, a card above the prompt offers **Update** or **Later**. Update tries to load
-the new version in the chat you pressed it in. Where the app takes no command from a plugin, it types `/reload-plugins` for
-you to send with Enter; when the reload doesn't take, the card says to open a new chat. (In this fork, Update installs from the fork, which may
+the new version in the chat you pressed it in. Where the app takes no command from a plugin, it types `/reload-plugins --force`
+and the card says to press Enter; otherwise, if the new version hasn't loaded after a while, the card says to open a new chat. (In this fork, Update installs from the fork, which may
 not have that version yet: see [This fork](#this-fork-route-suggestions).)
 
 ## What the bar shows
