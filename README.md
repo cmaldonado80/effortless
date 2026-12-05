@@ -23,7 +23,7 @@ prompt cache stays warm, and hands off or compacts in one click when a chat gets
 
 ## This fork: route suggestions
 
-This is `cmaldonado80/effortless`, a fork of HeyCubit/effortless (default branch `stable`). It adds one setting, `delegate`.
+This is `cmaldonado80/effortless`, a fork of HeyCubit/effortless (default branch `stable`). It adds two settings, `delegate` and `delegateWorkers`.
 With `delegate` on, the judge also says where the work of each new message should run, and the chat's model reads that
 as a hidden note beside the prompt: `[effortless] Suggested route for this message: …`. The routes are:
 
@@ -49,7 +49,7 @@ The fork and upstream share the marketplace name `effortless`, so a machine can 
 
 The fork keeps upstream's version number, so `claude plugin update` reports it current after a fork merge. To load a
 merge, uninstall with `--keep-data` (a plain uninstall deletes the plugin's data), install again with the same `--config`
-values (both with the `--scope` it was installed at, if not `user`), then run `/reload-plugins --force` or open a new chat. Update (the card, or `/effortless update`) installs from
+values (both with `--scope project` or `--scope local` if it was installed there), then run `/reload-plugins --force` or open a new chat. Update (the card, or `/effortless update`) installs from
 this fork's marketplace, so it can report a new upstream version that the fork doesn't have yet; upstream changes reach
 the fork only through a reviewed PR that merges HeyCubit's `stable` into it.
 
