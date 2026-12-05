@@ -32,7 +32,7 @@ as a hidden note beside the prompt: `[effortless] Suggested route for this messa
 | `main` (no note) | small jobs, anything that needs the conversation so far or judgement, and anything destructive or that needs a person to confirm |
 | `haiku-subagent` | a big read-only job: many files or long logs to read or search |
 | `sonnet-subagent` | a big self-contained build that needs no chat history: many files, or several steps of work |
-| `xrun:<name>` | one per worker named in `delegateWorkers` (`name=when to use it`, separated by semicolons; a name is lowercased and kept only if it has just letters, digits and `-`) |
+| `xrun:<name>` | one per worker named in `delegateWorkers` (`name=when to use it`, separated by semicolons; a name is lowercased and kept only if it has just `a-z`, `0-9` and `-` (no accents)) |
 
 A note is a suggestion: the model follows it, or says in one line why it kept the work in the chat. It is built from
 fixed text and the route's name only, never from the judge's free text. Suggestions need Auto (effort or model) to judge
