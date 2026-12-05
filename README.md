@@ -45,17 +45,13 @@ Install the fork (its `marketplace.json` points here), with the settings in one 
 claude plugin marketplace add cmaldonado80/effortless && claude plugin install effortless@effortless --config delegate=on
 ```
 
-Switching from upstream: both use the marketplace name `effortless`, so first run
-`claude plugin uninstall --keep-data effortless@effortless`, then `claude plugin marketplace remove effortless` (with no
-`--scope` it removes the declaration from every scope, and uninstalls any other plugin from it, such as textless: install
-those again afterwards), then the two commands above. If effortless was installed with `--scope project` or
-`--scope local`, pass that same `--scope` to every uninstall and install here and below.
+The fork and upstream share the marketplace name `effortless`, so a machine can have only one of them added.
 
-The fork keeps upstream's version number, so `claude plugin update` reports it current: after a fork merge, uninstall with
-`--keep-data` (plain uninstall deletes the plugin's data) and install again with the same `--config` values.
-In this fork, Update (the card, or `/effortless update`) installs from this fork's marketplace, so it can report a new
-upstream version that the fork doesn't have yet. Upstream changes reach the fork only through a reviewed PR that merges
-HeyCubit's `stable` into it.
+The fork keeps upstream's version number, so `claude plugin update` reports it current after a fork merge. To load a
+merge, uninstall with `--keep-data` (a plain uninstall deletes the plugin's data), install again with the same `--config`
+values, then run `/reload-plugins --force` or open a new chat. Update (the card, or `/effortless update`) installs from
+this fork's marketplace, so it can report a new upstream version that the fork doesn't have yet; upstream changes reach
+the fork only through a reviewed PR that merges HeyCubit's `stable` into it.
 
 ## Powered by Haiku 5.5
 
