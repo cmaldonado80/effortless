@@ -4176,7 +4176,7 @@ Saved to ${out}.md and .json` }
       })
       await endJudgeGlow($, 'verdict')
       // A message typed mid-turn steers the running task, and a short follow-up continues it: neither is rerouted.
-      note = midTurn || isFollowUp(e.text) ? undefined : delegateNote(verdict?.delegate)
+      note = e.turnId !== undefined || isFollowUp(e.text) ? undefined : delegateNote(verdict?.delegate)
       if (note) $.ui.toast(`effortless: route → ${verdict?.delegate}`)
       const ms = Date.now() - startedAt
       await countPrompt($, wantsEffort && inUse !== 'haiku' ? verdict?.effort : undefined, verdict?.by, ms, judgeTokens)
