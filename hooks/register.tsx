@@ -378,9 +378,9 @@ Reply with JSON only: {"model":"haiku|sonnet|opus|fable","effort":"low|medium|hi
  */
 export function delegateOptions(workers: string): Record<string, string> {
   const options: Record<string, string> = {
-    main: 'keep the work in this chat: any small job (a command or two, one file, a quick check), anything that needs the conversation so far or judgement, and anything destructive or that needs the person to confirm',
+    main: 'keep the work in this chat: any small job (a command or two, a quick check, a small edit), anything that needs the conversation so far or judgement, and anything destructive or that needs the person to confirm',
     'haiku-subagent': 'a big read-only job: reading or searching many files or long logs, returning a short summary',
-    'sonnet-subagent': 'a big self-contained build: an edit or test suite across many files, taking several steps, that needs no chat history',
+    'sonnet-subagent': 'a big self-contained build that needs no chat history: many files, or several steps of work (a large rewrite with its tests counts even in one file)',
   }
   for (const part of workers.split(';')) {
     const at = part.indexOf('=')
