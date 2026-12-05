@@ -104,6 +104,22 @@
         "off"
       ]
     },
+    "delegate": {
+      "type": "string",
+      "title": "Suggest where the work runs",
+      "description": "on: the judge also says whether the next message should stay in this chat, go to a Haiku or Sonnet subagent, or go to an xrun worker, and the chat's model reads that suggestion beside the prompt. off (default): no suggestion.",
+      "default": "off",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "delegateWorkers": {
+      "type": "string",
+      "title": "xrun workers to suggest",
+      "description": "name=when to use it, separated by semicolons, e.g. codex=cross-vendor review of a diff; spark=anything touching company data. Empty: only subagents are suggested.",
+      "default": ""
+    },
     "handoffButton": {
       "type": "string",
       "title": "Handoff button",

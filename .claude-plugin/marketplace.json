@@ -12,7 +12,7 @@
       "description": "Sets the reasoning effort for every prompt automatically and shows a prompt-cache countdown with one-click Compact.",
       "source": {
         "source": "url",
-        "url": "https://github.com/HeyCubit/effortless.git",
+        "url": "https://github.com/cmaldonado80/effortless.git",
         "ref": "stable"
       },
       "category": "productivity"
@@ -22,7 +22,7 @@
       "description": "While Claude works, the chat shows one tall pixel-art card instead of every step.",
       "source": {
         "source": "git-subdir",
-        "url": "https://github.com/HeyCubit/effortless.git",
+        "url": "https://github.com/cmaldonado80/effortless.git",
         "path": "textless/plugin",
         "ref": "stable"
       },

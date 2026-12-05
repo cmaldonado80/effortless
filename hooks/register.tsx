@@ -371,8 +371,40 @@ If the message is a short follow-up to ongoing work ("yes", "go", "ok", "continu
 
 Reply with JSON only: {"model":"haiku|sonnet|opus|fable","effort":"low|medium|high|xhigh|max","sure":0.0-1.0 how sure you are of the effort,"why":"at most 6 words, in the user's language"}`
 
+/**
+ * Where the work of the next message could go besides the chat itself: a subagent on a cheaper model (a fresh context,
+ * so no cache rewrite, unlike switching the chat's model) or an outside CLI worker run through xrun. Workers come from
+ * the delegateWorkers setting, "name=when to use it; name=...".
+ */
+export function delegateOptions(workers: string): Record<string, string> {
+  const options: Record<string, string> = {
+    main: 'keep the work in this chat: it needs the conversation so far, judgement, or several dependent steps',
+    'haiku-subagent': 'a self-contained lookup, search or log/file reading whose answer is a short summary',
+    'sonnet-subagent': 'a bounded, well-specified job (an edit in a few named files, docs, tests) that needs no chat history',
+  }
+  for (const part of workers.split(';')) {
+    const at = part.indexOf('=')
+    const name = (at === -1 ? part : part.slice(0, at)).trim().toLowerCase()
+    if (/^[a-z0-9-]+$/.test(name)) options[`xrun:${name}`] = at === -1 ? 'an outside CLI worker' : part.slice(at + 1).trim()
+  }
+  return options
+}
+
+/** The judge's extra instructions when delegate is on. */
+function delegateSystem(options: Record<string, string>): string {
+  const lines = Object.entries(options).map(([k, v]) => `- ${k}: ${v}`).join('\n')
+  return `\n\nAlso say where the work should run ("delegate"). Prefer main unless the message is clearly a self-contained job that one of the others does as well for less. A short follow-up keeps main. Options:\n${lines}\n\nAdd "delegate":"<one option>" to the JSON.`
+}
+
+/** The note the chat's model reads beside the prompt (never shown): the judge's suggested route, or nothing for main. */
+export function delegateNote(delegate: string | undefined, why: string): string | undefined {
+  if (!delegate || delegate === 'main') return undefined
+  const where = delegate.startsWith('xrun:') ? `the xrun ${delegate.slice(5)} worker` : `a ${delegate.replace('-', ' ')} (Agent tool, model ${delegate.split('-')[0]})`
+  return `[effortless] Suggested route for this message: ${where} (${delegate})${why ? ` — ${why}` : ''}. Follow it when it fits; if you keep the work in this chat instead, say why in one line.`
+}
+
 /** Reads `{ model, effort, why }` out of a reply, or nothing when it doesn't hold one. */
-export function parseVerdict(text: string): { model: ModelKey; effort: Effort; why: string; sure?: number; handoff?: string } | undefined {
+export function parseVerdict(text: string, delegates?: Record<string, string>): { model: ModelKey; effort: Effort; why: string; sure?: number; handoff?: string; delegate?: string } | undefined {
   const match = text.match(/\{[\s\S]*\}/)
   if (!match) return undefined
   let raw: unknown
@@ -382,14 +414,15 @@ export function parseVerdict(text: string): { model: ModelKey; effort: Effort; w
     return undefined
   }
   if (typeof raw !== 'object' || raw === null) return undefined
-  const { model, effort, why, sure, handoff } = raw as Record<string, unknown>
+  const { model, effort, why, sure, handoff, delegate } = raw as Record<string, unknown>
   const key = typeof model === 'string' ? model.toLowerCase() : ''
   const found = MODELS.find(m => key === m.key || key === m.id || key.includes(m.key))
   if (!found || !EFFORTS.includes(effort as Effort)) return undefined
   const how = typeof sure === 'number' && sure >= 0 && sure <= 1 ? { sure } : {}
   // Only a reason counts: "handoff":"" or false is no advice.
   const advice = typeof handoff === 'string' && handoff.trim() ? { handoff: handoff.trim().slice(0, 70) } : {}
-  return { model: found.key, effort: effort as Effort, why: typeof why === 'string' ? why.slice(0, 60) : '', ...how, ...advice }
+  const route = typeof delegate === 'string' && delegates && delegate in delegates ? { delegate } : {}
+  return { model: found.key, effort: effort as Effort, why: typeof why === 'string' ? why.slice(0, 60) : '', ...how, ...advice, ...route }
 }
 
 /**
@@ -522,7 +555,7 @@ export function parseJevKey(text: string): string | undefined {
  * current effort: that is what a "go" between two steps of work should do.
  */
 const UNSURE = 'unsure, keeping'
-export function parseJevAnswer(text: string, current: Pick | null): { model: ModelKey; effort: Effort; why: string; sure?: number } | undefined {
+export function parseJevAnswer(text: string, current: Pick | null, delegates?: Record<string, string>): { model: ModelKey; effort: Effort; why: string; sure?: number; delegate?: string } | undefined {
   let json: Record<string, unknown>
   try {
     json = JSON.parse(text)
@@ -537,8 +570,10 @@ export function parseJevAnswer(text: string, current: Pick | null): { model: Mod
   const model = MODELS.find(m => m.key === answers?.model?.choice)?.key ?? current?.model ?? 'sonnet'
   const sure = answers?.effort?.confidence ?? answers?.effort?.probabilities?.[effort]
   if (current && typeof sure === 'number' && sure < 0.5) return { model, effort: current.effort, why: UNSURE, sure }
-  if (typeof sure !== 'number') return { model, effort, why: '' }
-  return { model, effort, why: `${Math.round(sure * 100)}% sure`, sure }
+  const picked = answers?.delegate?.choice
+  const route = picked && delegates && picked in delegates ? { delegate: picked } : {}
+  if (typeof sure !== 'number') return { model, effort, why: '', ...route }
+  return { model, effort, why: `${Math.round(sure * 100)}% sure`, sure, ...route }
 }
 
 let askJevFile: EnvAsk | undefined
@@ -565,6 +600,11 @@ async function jevKey($: EngineInterface): Promise<string | undefined> {
 }
 
 type Judged = { verdict?: Pick; tokens: number }
+
+/** The routes the judge chooses between, or nothing when delegate is off. */
+function activeDelegates(): Record<string, string> | undefined {
+  return config.delegate === 'on' ? delegateOptions(config.delegateWorkers) : undefined
+}
 
 /** Why a judge the person picked could not answer, in words: what a status code means for them. */
 export function judgeFailure(name: string, status: number | 'timeout'): string {
@@ -618,6 +658,11 @@ export type JudgeConfig = {
   modelAuto: 'on' | 'off'
   /** on: every subagent the chat sends off gets an effort picked by the judge before it starts. */
   helpers: 'on' | 'off'
+  /** on: the judge also suggests where the work runs (this chat, a Haiku or Sonnet subagent, an xrun worker), and the
+   *  chat's model reads that suggestion beside the prompt. */
+  delegate: 'on' | 'off'
+  /** The xrun workers the judge may suggest: "name=when to use it; name=...". */
+  delegateWorkers: string
   /** The accent colour of everything effortless draws: the brand violet, Claude orange or cherry-blossom rose. */
   theme: ThemeName
   /** auto: light when Claude Code's own theme is light. dark and light fix it. */
@@ -649,6 +694,8 @@ let config: JudgeConfig = {
   handoffButton: 'advised',
   modelAuto: 'off',
   helpers: 'off',
+  delegate: 'off',
+  delegateWorkers: '',
   theme: 'violet',
   appearance: 'auto',
 }
@@ -674,6 +721,8 @@ export function readConfig(options: unknown): JudgeConfig {
     // more than it saves in a chat that is in use (measured 2026-10-10).
     modelAuto: str(o.modelAuto) === 'on' ? 'on' : 'off',
     helpers: str(o.helpers) === 'on' ? 'on' : 'off',
+    delegate: str(o.delegate) === 'on' ? 'on' : 'off',
+    delegateWorkers: str(o.delegateWorkers),
     theme: THEMES.find(t => t === str(o.theme)) ?? 'violet',
     appearance: (['dark', 'light'] as const).find(a => a === str(o.appearance)) ?? 'auto',
     // The judge's line is off until switched on; an empty string saved from the panel means everything shows.
@@ -736,6 +785,7 @@ async function askJev($: EngineInterface, key: string, prompt: string, current: 
           questions: {
             effort: { type: 'choice', instructions: 'Which effort fits the next message?', criteria: JEV_EFFORTS },
             model: { type: 'choice', instructions: 'Which model fits the next message?', criteria: JEV_MODELS },
+            ...(activeDelegates() ? { delegate: { type: 'choice', instructions: 'Where should the work of the next message run? Prefer main unless it is clearly a self-contained job another does as well for less.', criteria: activeDelegates() } } : {}),
           },
         }),
       }),
@@ -744,7 +794,7 @@ async function askJev($: EngineInterface, key: string, prompt: string, current: 
       }),
     ])
     if (!res.ok) warnJudge($, judgeFailure('Jev', res.status))
-    const verdict = res.ok ? parseJevAnswer(res.text, current) : undefined
+    const verdict = res.ok ? parseJevAnswer(res.text, current, activeDelegates()) : undefined
     if (verdict) {
       let used = 0
       try {
@@ -799,12 +849,14 @@ async function testJudge($: EngineInterface, judgeKind: string, draftKey: string
 async function askHaiku($: EngineInterface, prompt: string, current: Pick | null, context: string): Promise<Judged> {
   const used = lastContext && lastContext.window ? `Context used: ${Math.round(lastContext.percent)}% of the window` : ''
   const asked = [judgeQuestion(prompt, current, context), used].filter(Boolean).join('\n\n')
-  const ask = (model: string) => $.model.complete({ model, system: JUDGE_SYSTEM, prompt: asked, maxTokens: 160, effort: 'low', timeoutMs: 6000 })
+  const routes = activeDelegates()
+  const system = routes ? JUDGE_SYSTEM + delegateSystem(routes) : JUDGE_SYSTEM
+  const ask = (model: string) => $.model.complete({ model, system, prompt: asked, maxTokens: routes ? 200 : 160, effort: 'low', timeoutMs: 6000 })
   // Haiku 5.5 by name: Claude Code builds that predate it map the plain alias to Haiku 4.5, at ten times the price.
   // Where 5.5 does not answer, the alias stands in.
   let r = await ask(COMPACT_MODEL)
   if (!r.isAnswered) r = await ask('haiku')
-  const verdict = r.isAnswered ? parseVerdict(r.text) : undefined
+  const verdict = r.isAnswered ? parseVerdict(r.text, routes) : undefined
   const tokens = r.isAnswered && r.usage ? r.usage.input_tokens + r.usage.output_tokens : 0
   return { verdict: verdict && { ...verdict, by: 'haiku' }, tokens }
 }
@@ -4104,6 +4156,7 @@ Saved to ${out}.md and .json` }
     // The band is drawn again as the judge starts, so the rise is placed by the clock from the first frame.
     $.ui.invalidate('ui.render')
     await update($, isJudging, () => true)
+    let note: string | undefined
     try {
       const inUse = await sessionModel($)
       const startedAt = Date.now()
@@ -4114,6 +4167,8 @@ Saved to ${out}.md and .json` }
         by: 'manual',
       })
       await endJudgeGlow($, 'verdict')
+      note = delegateNote(verdict?.delegate, verdict?.why ?? '')
+      if (note) $.ui.toast(`effortless: route → ${verdict?.delegate}`)
       const ms = Date.now() - startedAt
       await countPrompt($, wantsEffort && inUse !== 'haiku' ? verdict?.effort : undefined, verdict?.by, ms, judgeTokens)
       void proof(
@@ -4183,7 +4238,7 @@ Saved to ${out}.md and .json` }
       await endJudgeGlow($, 'end')
       await update($, isJudging, () => false)
     }
-    return next(e)
+    return next(note ? { ...e, context: [...(e.context ?? []), note] } : e)
   })
 
   // A switch from anywhere (the app's picker, /model, a fallback) moves the pick at once.
