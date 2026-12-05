@@ -393,7 +393,7 @@ export function delegateOptions(workers: string): Record<string, string> {
 /** The judge's extra instructions when delegate is on. */
 function delegateSystem(options: Record<string, string>): string {
   const lines = Object.entries(options).map(([k, v]) => `- ${k}: ${v}`).join('\n')
-  return `\n\nAlso say where the work should run ("delegate"). Prefer main unless the message is clearly a self-contained job that one of the others does as well for less. A short follow-up keeps main. Options:\n${lines}\n\nAdd "delegate":"<one option>" to the JSON.`
+  return `\n\nAlso say where the work should run ("delegate"). Prefer main unless the message is clearly a self-contained job that one of the others does as well for less. A short follow-up between steps of the same work keeps main, but a short answer to a question in the assistant's last reply ("yes" to "Should I merge and deploy?") starts the work that question names: route that work. Options:\n${lines}\n\nAdd "delegate":"<one option>" to the JSON.`
 }
 
 /**
