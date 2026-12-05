@@ -1,7 +1,7 @@
 import { describe, expect, mock, test as baseTest } from 'claude-code/testing'
 import type { On } from 'claude-code'
 import type { Engine } from 'claude-code/testing'
-import { helperFloor, namedEffort, hotVisible, looksLikeRedo, REDO_STAY_PROMPTS, routeWorth, syncPlan, tipped, bounded, handoffEvidence, parseHandoffAnswer, withJevKey, parseVerdict, capped, resetLabel, HANDOFF_PROMPT, handoffMessage, withAttachments, endsOnQuestion, keepsEffort, benchGrade, benchReport, judgeFailure, contextFrom, readConfig, asSpent, cacheColor, cacheLabel, cacheClock, cacheSafe, cacheTtlOf, mostlyCached, isFollowUp, parseJevAnswer, parseJevKey, savedText, forkOutcome, setupNext, setupBack, setupCounter, dashboardLines, flashColor, handoffGlowStep, weighted, handoffLook, isNewer, latestRelease, updateSnoozed, updateFailure, claudeCandidates, noClaudeHint, compactTranscript, judgeGlowSvg, judgeGlowAt, judgeBrightnessAt, delegateOptions, delegateNote, isRoute, JUDGE_RISE_MS, JUDGE_FADE_MS, JUDGE_STEP_MS, JUDGE_PIECE_MS } from '../hooks/register'
+import { helperFloor, namedEffort, hotVisible, looksLikeRedo, REDO_STAY_PROMPTS, routeWorth, syncPlan, tipped, bounded, handoffEvidence, parseHandoffAnswer, withJevKey, parseVerdict, capped, resetLabel, HANDOFF_PROMPT, handoffMessage, withAttachments, endsOnQuestion, keepsEffort, benchGrade, benchReport, judgeFailure, contextFrom, readConfig, asSpent, cacheColor, cacheLabel, cacheClock, cacheSafe, cacheTtlOf, mostlyCached, isFollowUp, parseJevAnswer, parseJevKey, savedText, forkOutcome, setupNext, setupBack, setupCounter, dashboardLines, flashColor, handoffGlowStep, weighted, handoffLook, isNewer, latestRelease, updateSnoozed, updateFailure, claudeCandidates, noClaudeHint, compactTranscript, judgeGlowSvg, judgeGlowAt, judgeBrightnessAt, delegateOptions, delegateNote, isRoute, routesMessage, JUDGE_RISE_MS, JUDGE_FADE_MS, JUDGE_STEP_MS, JUDGE_PIECE_MS } from '../hooks/register'
 import { ART_COLUMNS, artFrame, artPixel, MOVING } from '../hooks/art'
 import { isLight, lightHex, lightProps, setLight, setTheme, themedEls, themedSvg, tint, tintHex } from '../hooks/theme'
 import { importsOf, moduleLinks, moduleOf, relPath, withTouch } from '../hooks/agents'
@@ -4024,6 +4024,14 @@ describe('delegate', () => {
     expect(parseVerdict('{"model":"opus","effort":"low","delegate":"constructor"}', o)?.delegate).toBeUndefined()
     const jev = JSON.stringify({ answers: { effort: { choice: 'low', confidence: 0.9 }, delegate: { choice: ['main'] } } })
     expect(parseJevAnswer(jev, null, o)?.delegate).toBeUndefined()
+  })
+  test('routesMessage: new work and a short answer to a question get a route; a bare go between steps does not', () => {
+    const asked = 'user: revisa el PR\nassistant: Listo. ¿Hago merge del PR #3 y despliego? sí / no'
+    const told = 'user: revisa el PR\nassistant: Listo, el PR está aprobado.'
+    expect(routesMessage('agrega tests para slugify en src/utils/slug.ts', told)).toBe(true)
+    expect(routesMessage('sí', asked)).toBe(true)
+    expect(routesMessage('sí', told)).toBe(false)
+    expect(routesMessage('dale', '')).toBe(false)
   })
   test('readConfig: delegate is off unless switched on, workers are trimmed', () => {
     expect(readConfig({}).delegate).toBe('off')
