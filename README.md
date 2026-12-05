@@ -39,19 +39,23 @@ fixed text and the route's name only, never from the judge's free text. Suggesti
 the prompt; messages typed mid-turn get none, and so do short follow-ups, unless the last reply has a `?` in its last 400
 characters ("sí" to "¿Hago merge?"; a `?` inside a URL counts too).
 
-Install the fork (its `marketplace.json` points here), with the settings in one line. Both use the marketplace name
-`effortless`: if upstream's is already added, first run `claude plugin uninstall --keep-data effortless@effortless`
-(add `--scope project` or `--scope local` if the plugin was installed there), then `claude plugin marketplace remove
-effortless` with no `--scope`, which removes the declaration from every scope, then:
+Install the fork (its `marketplace.json` points here), with the settings in one line:
 
 ```bash
 claude plugin marketplace add cmaldonado80/effortless && claude plugin install effortless@effortless --config delegate=on
 ```
 
-The fork keeps upstream's version number, so `claude plugin update` reports it current: after a fork merge, uninstall
-with `--keep-data` (plain uninstall deletes the plugin's data) and install again with the same `--config` values. In this fork, Update (the card, or `/effortless update`) installs
-from this fork's marketplace, so it can report a new upstream version that the fork doesn't have yet. Upstream changes
-reach the fork only through a reviewed PR that merges HeyCubit's `stable` into it.
+Switching from upstream: both use the marketplace name `effortless`, so first run
+`claude plugin uninstall --keep-data effortless@effortless`, then `claude plugin marketplace remove effortless` (with no
+`--scope` it removes the declaration from every scope, and uninstalls any other plugin from it, such as textless: install
+those again afterwards), then the two commands above. If effortless was installed with `--scope project` or
+`--scope local`, pass that same `--scope` to every uninstall and install here and below.
+
+The fork keeps upstream's version number, so `claude plugin update` reports it current: after a fork merge, uninstall with
+`--keep-data` (plain uninstall deletes the plugin's data) and install again with the same `--config` values.
+In this fork, Update (the card, or `/effortless update`) installs from this fork's marketplace, so it can report a new
+upstream version that the fork doesn't have yet. Upstream changes reach the fork only through a reviewed PR that merges
+HeyCubit's `stable` into it.
 
 ## Powered by Haiku 5.5
 
