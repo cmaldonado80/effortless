@@ -49,7 +49,7 @@ The fork and upstream share the marketplace name `effortless`, so a machine can 
 
 The fork keeps upstream's version number, so `claude plugin update` reports it current after a fork merge. To load a
 merge, uninstall with `--keep-data` (a plain uninstall deletes the plugin's data), install again with the same `--config`
-values, then run `/reload-plugins --force` or open a new chat. Update (the card, or `/effortless update`) installs from
+values (both with the `--scope` it was installed at, if not `user`), then run `/reload-plugins --force` or open a new chat. Update (the card, or `/effortless update`) installs from
 this fork's marketplace, so it can report a new upstream version that the fork doesn't have yet; upstream changes reach
 the fork only through a reviewed PR that merges HeyCubit's `stable` into it.
 
