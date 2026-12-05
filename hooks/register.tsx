@@ -396,11 +396,19 @@ function delegateSystem(options: Record<string, string>): string {
   return `\n\nAlso say where the work should run ("delegate"). Prefer main unless the message is clearly a self-contained job that one of the others does as well for less. A short follow-up keeps main. Options:\n${lines}\n\nAdd "delegate":"<one option>" to the JSON.`
 }
 
-/** The note the chat's model reads beside the prompt (never shown): the judge's suggested route, or nothing for main. */
-export function delegateNote(delegate: string | undefined, why: string): string | undefined {
+/** Whether a judge's answer names one of the routes offered: a string that is an own key, never an inherited one. */
+export function isRoute(value: unknown, delegates: Record<string, string> | undefined): value is string {
+  return typeof value === 'string' && delegates !== undefined && Object.hasOwn(delegates, value)
+}
+
+/**
+ * The note the chat's model reads beside the prompt (never shown), or nothing for main. Built only from the validated
+ * route name and fixed text: no judge wording reaches the model.
+ */
+export function delegateNote(delegate: string | undefined): string | undefined {
   if (!delegate || delegate === 'main') return undefined
   const where = delegate.startsWith('xrun:') ? `the xrun ${delegate.slice(5)} worker` : `a ${delegate.replace('-', ' ')} (Agent tool, model ${delegate.split('-')[0]})`
-  return `[effortless] Suggested route for this message: ${where} (${delegate})${why ? ` — ${why}` : ''}. Follow it when it fits; if you keep the work in this chat instead, say why in one line.`
+  return `[effortless] Suggested route for this message: ${where} (${delegate}). Follow it when it fits; if you keep the work in this chat instead, say why in one line.`
 }
 
 /** Reads `{ model, effort, why }` out of a reply, or nothing when it doesn't hold one. */
@@ -421,7 +429,7 @@ export function parseVerdict(text: string, delegates?: Record<string, string>): 
   const how = typeof sure === 'number' && sure >= 0 && sure <= 1 ? { sure } : {}
   // Only a reason counts: "handoff":"" or false is no advice.
   const advice = typeof handoff === 'string' && handoff.trim() ? { handoff: handoff.trim().slice(0, 70) } : {}
-  const route = typeof delegate === 'string' && delegates && delegate in delegates ? { delegate } : {}
+  const route = isRoute(delegate, delegates) ? { delegate } : {}
   return { model: found.key, effort: effort as Effort, why: typeof why === 'string' ? why.slice(0, 60) : '', ...how, ...advice, ...route }
 }
 
@@ -571,7 +579,7 @@ export function parseJevAnswer(text: string, current: Pick | null, delegates?: R
   const sure = answers?.effort?.confidence ?? answers?.effort?.probabilities?.[effort]
   if (current && typeof sure === 'number' && sure < 0.5) return { model, effort: current.effort, why: UNSURE, sure }
   const picked = answers?.delegate?.choice
-  const route = picked && delegates && picked in delegates ? { delegate: picked } : {}
+  const route = isRoute(picked, delegates) ? { delegate: picked } : {}
   if (typeof sure !== 'number') return { model, effort, why: '', ...route }
   return { model, effort, why: `${Math.round(sure * 100)}% sure`, sure, ...route }
 }
@@ -4167,7 +4175,8 @@ Saved to ${out}.md and .json` }
         by: 'manual',
       })
       await endJudgeGlow($, 'verdict')
-      note = delegateNote(verdict?.delegate, verdict?.why ?? '')
+      // A message typed mid-turn steers the running task, and a short follow-up continues it: neither is rerouted.
+      note = midTurn || isFollowUp(e.text) ? undefined : delegateNote(verdict?.delegate)
       if (note) $.ui.toast(`effortless: route → ${verdict?.delegate}`)
       const ms = Date.now() - startedAt
       await countPrompt($, wantsEffort && inUse !== 'haiku' ? verdict?.effort : undefined, verdict?.by, ms, judgeTokens)

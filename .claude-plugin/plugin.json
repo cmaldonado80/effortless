@@ -107,7 +107,7 @@
     "delegate": {
       "type": "string",
       "title": "Suggest where the work runs",
-      "description": "on: the judge also says whether the next message should stay in this chat, go to a Haiku or Sonnet subagent, or go to an xrun worker, and the chat's model reads that suggestion beside the prompt. off (default): no suggestion.",
+      "description": "on: the judge also says whether the next message should stay in this chat, go to a Haiku or Sonnet subagent, or go to an xrun worker, and the chat's model reads that suggestion beside the prompt. Works only while Auto judges the prompt (Auto on, a model whose cache an effort change keeps); short follow-ups and messages typed mid-turn get none. off (default): no suggestion.",
       "default": "off",
       "options": [
         "on",
