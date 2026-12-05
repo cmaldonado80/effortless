@@ -4014,6 +4014,12 @@ describe('delegate', () => {
     expect(delegateNote('sonnet-subagent')).toContain('sonnet-subagent')
     expect(delegateNote('xrun:spark')).toContain('xrun spark')
   })
+  test('delegateOptions: subagents are only for big jobs; small jobs stay in main', () => {
+    const o = delegateOptions('')
+    expect(o.main).toContain('small')
+    expect(o['haiku-subagent']).toContain('many files')
+    expect(o['sonnet-subagent']).toContain('several steps')
+  })
   test('isRoute: only an own string key of the options, never an inherited key or an array', () => {
     const o = delegateOptions(workers)
     expect(isRoute('xrun:codex', o)).toBe(true)

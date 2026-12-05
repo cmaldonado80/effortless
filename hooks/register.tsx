@@ -378,9 +378,9 @@ Reply with JSON only: {"model":"haiku|sonnet|opus|fable","effort":"low|medium|hi
  */
 export function delegateOptions(workers: string): Record<string, string> {
   const options: Record<string, string> = {
-    main: 'keep the work in this chat: it needs the conversation so far, judgement, or several dependent steps',
-    'haiku-subagent': 'a self-contained lookup, search or log/file reading whose answer is a short summary',
-    'sonnet-subagent': 'a bounded, well-specified job (an edit in a few named files, docs, tests) that needs no chat history',
+    main: 'keep the work in this chat: any small job (a command or two, one file, a quick check), anything that needs the conversation so far or judgement, and anything destructive or that needs the person to confirm',
+    'haiku-subagent': 'a big read-only job: reading or searching many files or long logs, returning a short summary',
+    'sonnet-subagent': 'a big self-contained build: an edit or test suite across many files, taking several steps, that needs no chat history',
   }
   for (const part of workers.split(';')) {
     const at = part.indexOf('=')
@@ -393,7 +393,7 @@ export function delegateOptions(workers: string): Record<string, string> {
 /** The judge's extra instructions when delegate is on. */
 function delegateSystem(options: Record<string, string>): string {
   const lines = Object.entries(options).map(([k, v]) => `- ${k}: ${v}`).join('\n')
-  return `\n\nAlso say where the work should run ("delegate"). Prefer main unless the message is clearly a self-contained job that one of the others does as well for less. A short follow-up between steps of the same work keeps main, but a short answer to a question in the assistant's last reply ("yes" to "Should I merge and deploy?") starts the work that question names: route that work. Options:\n${lines}\n\nAdd "delegate":"<one option>" to the JSON.`
+  return `\n\nAlso say where the work should run ("delegate"). A subagent starts a fresh context that costs tens of thousands of tokens before it does anything, so it pays only for big jobs: many files or logs to read, or several steps of self-contained work. Small jobs stay in main however simple they are. Prefer main unless the message is clearly such a big self-contained job. A short follow-up between steps of the same work keeps main, but a short answer to a question in the assistant's last reply ("yes" to "Should I merge and deploy?") starts the work that question names: route that work. Options:\n${lines}\n\nAdd "delegate":"<one option>" to the JSON.`
 }
 
 /**
@@ -802,7 +802,7 @@ async function askJev($: EngineInterface, key: string, prompt: string, current: 
           questions: {
             effort: { type: 'choice', instructions: 'Which effort fits the next message?', criteria: JEV_EFFORTS },
             model: { type: 'choice', instructions: 'Which model fits the next message?', criteria: JEV_MODELS },
-            ...(activeDelegates() ? { delegate: { type: 'choice', instructions: 'Where should the work of the next message run? Prefer main unless it is clearly a self-contained job another does as well for less.', criteria: activeDelegates() } } : {}),
+            ...(activeDelegates() ? { delegate: { type: 'choice', instructions: 'Where should the work of the next message run? A subagent costs tens of thousands of tokens to start, so route only big self-contained jobs (many files or logs, several steps); small jobs stay in main.', criteria: activeDelegates() } } : {}),
           },
         }),
       }),
