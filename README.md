@@ -94,7 +94,8 @@ no key, runs on your own Claude login) or add **Jev** (a TypeSafe key, about 4x 
 smarter, and pick how handoffs are written. Run `/effortless setup` to go through it again, or change any of it in ⚙.
 
 Updates come to you: when a new version is out, a card above the prompt offers **Update** or **Later**. Update loads the
-new version in the chat you pressed it in, with nothing to type.
+new version in the chat you pressed it in, with nothing to type. (In this fork, Update installs from the fork, which may
+not have that version yet: see [This fork](#this-fork-route-suggestions).)
 
 ## What the bar shows
 
@@ -148,7 +149,7 @@ Haiku also picks the effort, unless you add Jev, TypeSafe's faster judge (about 
 
 A key set with `/plugin configure` is kept in Claude Code's secure storage. A key pasted in the setup guide or the Judge card is written in plain text to `~/.config/jev/.env` (the file the jev skills read), never to a file of this repo. If Jev fails or takes longer than 3 seconds, Haiku judges that prompt and effortless tells you why once per session (out of credits, key rejected, no answer).
 
-With Auto on for effort, short follow-ups such as "go", "ok" or "yes" keep the effort already picked and ask no judge, unless the last reply has a `?` in its last 400 characters: then the judge reads them like any other message.
+Short follow-ups such as "go", "ok" or "yes" usually keep the effort Auto already picked and ask no judge. One that may answer a question (the last reply has a `?` in its last 400 characters) is judged like any other message.
 
 ## Keys and trust
 
