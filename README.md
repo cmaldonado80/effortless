@@ -39,10 +39,12 @@ fixed text and the route's name only, never from the judge's free text. Suggesti
 the prompt; messages typed mid-turn get none, and so do short follow-ups, unless the last reply has a `?` in its last 400
 characters ("sí" to "¿Hago merge?"; a `?` inside a URL counts too).
 
-Install the fork (its `marketplace.json` points here), with the settings in one line:
+Install the fork (its `marketplace.json` points here), with the settings in one line. Both use the marketplace name
+`effortless`: if upstream's is already added, run `claude plugin uninstall effortless@effortless` and
+`claude plugin marketplace remove effortless` first, then:
 
 ```bash
-claude plugin marketplace add cmaldonado80/effortless; claude plugin install effortless@effortless --config delegate=on
+claude plugin marketplace add cmaldonado80/effortless && claude plugin install effortless@effortless --config delegate=on
 ```
 
 The fork keeps upstream's version number, so `claude plugin update` reports it current: after a fork merge, uninstall and
@@ -93,8 +95,8 @@ Then run `/reload-plugins` (or restart Claude Code). A short setup opens above t
 no key, runs on your own Claude login) or add **Jev** (a TypeSafe key, about 4x faster effort calls), lean cheaper or
 smarter, and pick how handoffs are written. Run `/effortless setup` to go through it again, or change any of it in ⚙.
 
-Updates come to you: when a new version is out, a card above the prompt offers **Update** or **Later**. Update loads the
-new version in the chat you pressed it in, with nothing to type. (In this fork, Update installs from the fork, which may
+Updates come to you: when a new version is out, a card above the prompt offers **Update** or **Later**. Update tries to load
+the new version in the chat you pressed it in, with nothing to type; when that reload doesn't take, a new chat loads it. (In this fork, Update installs from the fork, which may
 not have that version yet: see [This fork](#this-fork-route-suggestions).)
 
 ## What the bar shows
