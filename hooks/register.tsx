@@ -396,6 +396,15 @@ function delegateSystem(options: Record<string, string>): string {
   return `\n\nAlso say where the work should run ("delegate"). Prefer main unless the message is clearly a self-contained job that one of the others does as well for less. A short follow-up keeps main. Options:\n${lines}\n\nAdd "delegate":"<one option>" to the JSON.`
 }
 
+/**
+ * Whether a message gets a route note: any message but a bare short follow-up. A short answer to a question in the
+ * last reply ("sí" to "¿Hago merge y despliego?") starts the work the question names, which the judge reads, so it
+ * gets one; "dale" between two steps of the same work does not.
+ */
+export function routesMessage(text: string, context: string): boolean {
+  return !isFollowUp(text) || endsOnQuestion(context)
+}
+
 /** Whether a judge's answer names one of the routes offered: a string that is an own key, never an inherited one. */
 export function isRoute(value: unknown, delegates: Record<string, string> | undefined): value is string {
   return typeof value === 'string' && delegates !== undefined && Object.hasOwn(delegates, value)
@@ -4175,8 +4184,9 @@ Saved to ${out}.md and .json` }
         by: 'manual',
       })
       await endJudgeGlow($, 'verdict')
-      // A message typed mid-turn steers the running task, and a short follow-up continues it: neither is rerouted.
-      note = e.turnId !== undefined || isFollowUp(e.text) ? undefined : delegateNote(verdict?.delegate)
+      // A message typed mid-turn steers the running task, and a bare short follow-up continues it: neither is rerouted.
+      const routes = e.turnId === undefined && (!isFollowUp(e.text) || routesMessage(e.text, await recentContext($).catch(() => '')))
+      note = routes ? delegateNote(verdict?.delegate) : undefined
       if (note) $.ui.toast(`effortless: route → ${verdict?.delegate}`)
       const ms = Date.now() - startedAt
       await countPrompt($, wantsEffort && inUse !== 'haiku' ? verdict?.effort : undefined, verdict?.by, ms, judgeTokens)
