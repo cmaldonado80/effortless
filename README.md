@@ -40,9 +40,9 @@ the prompt; messages typed mid-turn get none, and so do short follow-ups, unless
 characters ("sí" to "¿Hago merge?"; a `?` inside a URL counts too).
 
 Install the fork (its `marketplace.json` points here), with the settings in one line. Both use the marketplace name
-`effortless`: if upstream's is already added, run `claude plugin uninstall --keep-data effortless@effortless` and
-`claude plugin marketplace remove effortless` first (if you installed with `--scope project` or `local`, pass the same
-`--scope` to all three commands), then:
+`effortless`: if upstream's is already added, first run `claude plugin uninstall --keep-data effortless@effortless`
+(add `--scope project` or `--scope local` if the plugin was installed there), then `claude plugin marketplace remove
+effortless` with no `--scope`, which removes the declaration from every scope, then:
 
 ```bash
 claude plugin marketplace add cmaldonado80/effortless && claude plugin install effortless@effortless --config delegate=on
