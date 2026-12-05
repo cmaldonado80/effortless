@@ -35,9 +35,9 @@ as a hidden note beside the prompt: `[effortless] Suggested route for this messa
 | `xrun:<name>` | one per worker named in `delegateWorkers` (`name=when to use it`, separated by semicolons) |
 
 A note is a suggestion: the model follows it, or says in one line why it kept the work in the chat. It is built from
-fixed text and the route's name only, never from the judge's free text. Suggestions need Auto to judge the prompt;
-messages typed mid-turn get none, and so do short follow-ups, except a short answer to a question the last reply asked
-("sí" to "¿Hago merge?").
+fixed text and the route's name only, never from the judge's free text. Suggestions need Auto (effort or model) to judge
+the prompt; messages typed mid-turn get none, and so do short follow-ups, unless the last reply has a `?` in its last 400
+characters ("sí" to "¿Hago merge?"; a `?` inside a URL counts too).
 
 Install the fork (its `marketplace.json` points here), with the settings in one line:
 
@@ -46,8 +46,8 @@ claude plugin marketplace add cmaldonado80/effortless; claude plugin install eff
 ```
 
 The fork keeps upstream's version number, so `claude plugin update` reports it current: after a fork merge, uninstall and
-install again with the same `--config` values. Don't use the bar's Update card, which pulls upstream code; upstream changes
-come in through a reviewed PR that merges HeyCubit's `stable` into this fork.
+install again with the same `--config` values. The bar's Update card announces upstream's releases, but pressing it updates
+from this fork's marketplace, which gets them only through a reviewed PR that merges HeyCubit's `stable` into this fork.
 
 ## Powered by Haiku 5.5
 
@@ -147,7 +147,7 @@ Haiku also picks the effort, unless you add Jev, TypeSafe's faster judge (about 
 
 A key set with `/plugin configure` is kept in Claude Code's secure storage. A key pasted in the setup guide or the Judge card is written in plain text to `~/.config/jev/.env` (the file the jev skills read), never to a file of this repo. If Jev fails or takes longer than 3 seconds, Haiku judges that prompt and effortless tells you why once per session (out of credits, key rejected, no answer).
 
-Short follow-ups such as "go", "ok" or "yes" keep the effort already picked and ask no judge. With `delegate` on, a short answer to a question in the last reply is judged for a route.
+Short follow-ups such as "go", "ok" or "yes" keep the effort already picked and ask no judge. When the last reply has a `?` in its last 400 characters, a short follow-up is judged like a new message (and, with `delegate` on, gets a route).
 
 ## Keys and trust
 
